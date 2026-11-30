@@ -5,7 +5,7 @@ generic
    with function "<" (Left, Right : Key_Type) return Boolean is <>;
 package RB_Trees is
    type Tree is private;
-   procedure Insert (T : in out Tree; Value : Key_Type);
+   procedure Insert (T : in out Tree; K : Key_Type);
    procedure Delete (T : in out Tree; K : Key_Type);
    function Contains (T : Tree; K : Key_Type) return Boolean;
    function Is_Empty (T : Tree) return Boolean;

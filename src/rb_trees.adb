@@ -15,13 +15,13 @@ package body RB_Trees is
       return Node /= null and then Node.Node_Color = Red;
    end Is_Red;
 
-   function Make_Node (Key : Key_Type) return Node_Access is
+   function Make_Node (K : Key_Type) return Node_Access is
       New_Node : Node_Access;
    begin
       New_Node := new Node; -- Red by default.
       New_Node.Link (Left) := null;
       New_Node.Link (Right) := null;
-      New_Node.Key := Key;
+      New_Node.Key := K;
       return New_Node;
    end Make_Node;
 
@@ -32,7 +32,7 @@ package body RB_Trees is
    return not null Node_Access is
       Rotation_Direction : constant Side := Direction;
       Opposite_Direction : constant Side := Opposite (Direction);
-      Save : not null Node_Access := Root.Link (Opposite_Direction);
+      Save : constant not null Node_Access := Root.Link (Opposite_Direction);
    begin
       Root.Link (Opposite_Direction) := Save.Link (Rotation_Direction);
       Save.Link (Rotation_Direction) := Root;
@@ -57,16 +57,16 @@ package body RB_Trees is
    return Node_Access;
 
    -- A helper for the Insert procedure
-   function Recursive_Insert (Root : Node_Access; Key : Key_Type)
+   function Recursive_Insert (Root : Node_Access; K : Key_Type)
    return Node_Access is
       Insert_Side : Side;
    begin
       if Root = null then
-         return Make_Node (Key);
-      elsif Key /= Root.Key then -- Silently ignore duplicates.
-         Insert_Side := (if Key < Root.Key then Left else Right);
+         return Make_Node (K);
+      elsif K /= Root.Key then -- Silently ignore duplicates.
+         Insert_Side := (if K < Root.Key then Left else Right);
          Root.Link (Insert_Side) :=
-            Recursive_Insert (Root.Link (Insert_Side), Key);
+            Recursive_Insert (Root.Link (Insert_Side), K);
          return Rebalance_After_Inserting (Root, Insert_Side);
       else 
          return Root;
@@ -92,9 +92,9 @@ package body RB_Trees is
       return Root;
    end Rebalance_After_Inserting;
 
-   procedure Insert (T : in out Tree; Key : Key_Type) is
+   procedure Insert (T : in out Tree; K : Key_Type) is
    begin
-      T.Root := Recursive_Insert (T.Root, Key);
+      T.Root := Recursive_Insert (T.Root, K);
       T.Root.Node_Color := Black;
    end Insert;
 
