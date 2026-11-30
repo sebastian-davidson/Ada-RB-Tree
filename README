@@ -1,0 +1,2 @@
+This is a simple Red-Black tree implementation that includes insertion and deletion operations.
+This is primarily a learning project. I knew zero Ada, and only vaguely knew red-black trees from class, so I spent the afternoon implementing red-black trees in Ada.

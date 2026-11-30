@@ -1,0 +1,13 @@
+name = "rb_trees"
+description = "A small red black tree implementation."
+version = "0.1.0-dev"
+
+authors = ["Sebastian Davidson"]
+maintainers = ["Sebastian Davidson <sodb03@gmail.com>"]
+maintainers-logins = ["sebastian-davidson"]
+licenses = "MIT"
+website = ""
+tags = []
+
+[build-switches]
+"*".style_checks = "No"
