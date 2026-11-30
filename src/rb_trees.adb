@@ -15,13 +15,13 @@ package body RB_Trees is
       return Node /= null and then Node.Node_Color = Red;
    end Is_Red;
 
-   function Make_Node (Value : Element_Type) return Node_Access is
+   function Make_Node (Key : Key_Type) return Node_Access is
       New_Node : Node_Access;
    begin
       New_Node := new Node; -- Red by default.
       New_Node.Link (Left) := null;
       New_Node.Link (Right) := null;
-      New_Node.Key := Value;
+      New_Node.Key := Key;
       return New_Node;
    end Make_Node;
 
@@ -57,16 +57,16 @@ package body RB_Trees is
    return Node_Access;
 
    -- A helper for the Insert procedure
-   function Recursive_Insert (Root : Node_Access; Value : Element_Type)
+   function Recursive_Insert (Root : Node_Access; Key : Key_Type)
    return Node_Access is
       Insert_Side : Side;
    begin
       if Root = null then
-         return Make_Node (Value);
-      elsif Value /= Root.Key then -- Silently ignore duplicates.
-         Insert_Side := (if Value < Root.Key then Left else Right);
+         return Make_Node (Key);
+      elsif Key /= Root.Key then -- Silently ignore duplicates.
+         Insert_Side := (if Key < Root.Key then Left else Right);
          Root.Link (Insert_Side) :=
-            Recursive_Insert (Root.Link (Insert_Side), Value);
+            Recursive_Insert (Root.Link (Insert_Side), Key);
          return Rebalance_After_Inserting (Root, Insert_Side);
       else 
          return Root;
@@ -92,9 +92,9 @@ package body RB_Trees is
       return Root;
    end Rebalance_After_Inserting;
 
-   procedure Insert (T : in out Tree; Value : Element_Type) is
+   procedure Insert (T : in out Tree; Key : Key_Type) is
    begin
-      T.Root := Recursive_Insert (T.Root, Value);
+      T.Root := Recursive_Insert (T.Root, Key);
       T.Root.Node_Color := Black;
    end Insert;
 
@@ -108,11 +108,11 @@ package body RB_Trees is
    function Fixup_After_Deleting (Root : Node_Access; Direction : Side)
    return Deletion_Result;
 
-   function Recursive_Delete (Root : Node_Access; Deletion_Value : Element_Type)
+   function Recursive_Delete (Root : Node_Access; Deletion_Key : Key_Type)
    return Deletion_Result is
       Direction : Side;
       Child : Node_Access;
-      Value_To_Delete : Element_Type := Deletion_Value;
+      Key_To_Delete : Key_Type := Deletion_Key;
       -- Deallocating Root directly gives an error.
       -- So this is just a helper variable.
       Root_To_Delete : Node_Access := Root;
@@ -135,7 +135,7 @@ package body RB_Trees is
          return (Root => null, Needs_Black_Fixup => False);
       end if;
 
-      if Root.Key = Value_To_Delete then
+      if Root.Key = Key_To_Delete then
          if not Has_Two_Children (Root) then 
             Direction := (if Root.Link (Left) = null then Right else Left);
             Child := Root.Link (Direction);
@@ -156,15 +156,15 @@ package body RB_Trees is
             -- We replace this node with its in-order predecessor.
             Child := Tree_Max (Root.Link (Left));
             Root.Key := Child.Key;
-            Value_To_Delete := Child.Key;
+            Key_To_Delete := Child.Key;
             -- The predecessor lies in the left subtree. Since Root.Key and
-            -- Value_To_Delete are now equal, the next direction test will
+            -- Key_To_Delete are now equal, the next direction test will
             -- choose Left to recurse and remove the former predecessor node.
-            pragma Assert (Root.Key = Value_To_Delete);
+            pragma Assert (Root.Key = Key_To_Delete);
          end if;
       end if;
-      Direction := (if Root.Key < Value_To_Delete then Right else Left);
-      Result := Recursive_Delete (Root.Link (Direction), Value_To_Delete);
+      Direction := (if Root.Key < Key_To_Delete then Right else Left);
+      Result := Recursive_Delete (Root.Link (Direction), Key_To_Delete);
       Root.Link (Direction) := Result.Root;
 
       if Result.Needs_Black_Fixup then
@@ -232,7 +232,7 @@ package body RB_Trees is
          (Root => Subtree_Root, Needs_Black_Fixup => not Valid_Black_Height);
    end Fixup_After_Deleting;
 
-   procedure Delete (T : in out Tree; K : Element_Type) is
+   procedure Delete (T : in out Tree; K : Key_Type) is
    begin
       T.Root := Recursive_Delete (T.Root, K).Root;
       if T.Root /= null then
@@ -240,7 +240,7 @@ package body RB_Trees is
       end if;
    end Delete;
 
-   function Contains (T : Tree; K : Element_Type) return Boolean is
+   function Contains (T : Tree; K : Key_Type) return Boolean is
       Current : Node_Access := T.Root;
    begin
       while Current /= null loop
