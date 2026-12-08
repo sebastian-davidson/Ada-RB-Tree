@@ -78,14 +78,15 @@ package body RB_Trees is
    begin
       if Is_Red (Root.Link (Insert_Side)) then
          if Is_Red (Root.Link (Opposite (Insert_Side))) then
-            -- Red child and red uncle: recolor and propagate red upward
+            -- Red parent and red uncle: recolor and propagate red upward
             Root.Node_Color := Red;
             Root.Link (Left).Node_Color := Black;
             Root.Link (Right).Node_Color := Black;
             return Root;
          elsif Is_Red (Root.Link (Insert_Side).Link (Insert_Side)) then
             return Rotate (Opposite (Insert_Side), Root);
-         elsif Is_Red (Root.Link (Insert_Side).Link (Opposite (Insert_Side))) then
+         elsif Is_Red (Root.Link (Insert_Side).Link (Opposite (Insert_Side)))
+         then
             return Double_Rotate (Opposite (Insert_Side), Root);
          end if;
       end if;
