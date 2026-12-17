@@ -78,7 +78,6 @@ package body RB_Trees is
    begin
       if Is_Red (Root.Link (Insert_Side)) then
          if Is_Red (Root.Link (Opposite (Insert_Side))) then
-            -- Red parent and red uncle: recolor and propagate red upward
             Root.Node_Color := Red;
             Root.Link (Left).Node_Color := Black;
             Root.Link (Right).Node_Color := Black;
